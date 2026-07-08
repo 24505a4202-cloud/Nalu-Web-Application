@@ -1,0 +1,118 @@
+# Nalu — Distributed Water Management System (Mobile App)
+
+## Project Overview
+Build a mobile app called **Nalu** — a Distributed Water Management System (DWMS) for monitoring tanks, motors/pumps, water levels, and alerts across multiple sites (e.g. campuses, apartment complexes). I'm attaching a reference design (image) showing the exact screens, layout, and style I want. Follow it closely for structure and visual language — don't reinvent it.
+
+## Tech Stack
+- **Frontend:** React (mobile-first, responsive — build it like a native app experience, not a desktop-shrunk site). If Replit's default stack differs, use React + Tailwind CSS.
+- **Backend:** Node.js/Express (or Replit's standard backend) with **PostgreSQL** as the database.
+- **Auth:** Basic email/password login + signup (matches the login/signup screen in the reference), with sessions or JWT — keep it simple, not enterprise-grade.
+
+## Design Language (from the attached reference)
+- **Style:** Modern, clean, minimal — soft colors, generous white space, rounded cards (16–20px radius), light drop shadows.
+- **Color palette:** Primary blue (`#2F80ED`-ish) for actions/highlights, white/very light gray (`#F5F7FA`) backgrounds, status colors — green for healthy/running/normal, amber/orange for warnings, red for critical/low.
+- **Typography:** Please suggest 2–3 clean, modern sans-serif font pairings suitable for a data-dense utility/dashboard app (something like Inter, Manrope, or General Sans) — I'll pick one once I see them rendered.
+- **Components:** Rounded stat cards with icon + label + value, progress bars for tank/water levels, status pills/badges (Clean, Low, Running, Offline), bottom tab navigation (Home, Sites, Alerts, Profile), top app bars with back arrows and contextual icons (search, filter, share, more).
+- **Charts:** Simple line/area chart for water level trend, small bar chart for consumption — keep them lightweight, no heavy charting library bloat.
+
+## Screens to Build (matching the reference image, in detail)
+
+### 1. Splash / Landing
+- Nalu logo (water drop icon) centered near top, app name below it
+- Tagline: "Distributed Water Management System" + sub-tagline "Smart monitoring. Better decisions. Sustainable tanks."
+- Soft wave/water illustration filling the lower half of the screen as a background graphic
+- Three actions stacked at the bottom: primary **Login** button (filled blue), **Sign Up** button (outlined), and a plain-text **Demo Access** link below both
+- No top nav bar on this screen — it's the entry point before auth
+
+### 2. Dashboard (Home)
+- Top app bar: hamburger/menu icon left, "Dashboard" title, notification bell (right) with unread indicator
+- Blue summary banner directly under the app bar with three stats side by side: **Total Sites**, **Online**, **Alerts** (alerts count in a contrasting color if > 0)
+- "Overview" section header, then a 2x2 grid of stat cards: Tanks (total count), Motors (total count), Water Saved (this month, in L), Energy Saved (this month, in kWh) — each card has a small icon top-left
+- "Recent Alerts" section header with a "View All" link on the right, list below shows 1–2 most recent alerts with a warning icon, alert title, "Low Water Level"-style subtext, and a timestamp
+- Bottom tab bar: Home, Sites, Alerts, Profile (Home active/highlighted)
+
+### 3. Site Overview
+- Top app bar: back arrow, "Site Overview" title, bell icon
+- Site identity block: site name (bold, large), location subtext, "Online" status pill top-right
+- Horizontal tab row: **Summary / Tanks / Motors / Alerts** (Summary active by default, underlined)
+- Under Summary tab: two side-by-side cards — Tanks (e.g. "8/10 Normal") and Motors (e.g. "6/8 Running"), each with a count and a status label in green
+- "Water Level (Avg)" section: large percentage readout + horizontal progress bar
+- "Today's Consumption" section: large liters value + percentage change vs yesterday (green if down/efficient, red if up)
+- Bottom tab bar: Home, **Sites** (active), Alerts, Profile
+
+### 4. Tanks List
+- Top app bar: back arrow, "Tanks" title, search icon, filter icon
+- Vertical list of tank cards, each showing: a colored tank-type icon (overhead/sump/RO — differentiate by icon or icon color), tank name, "Level XX%" subtext, a horizontal progress bar colored by status (blue/green when healthy, orange/red when low), and a status pill on the right (Clean / Low)
+- Each card has a "⋮" more-options icon top-right for per-tank quick actions
+- Floating action button (bottom-right, circular, blue) — for adding a new tank
+- Bottom tab bar: Home, Sites (active), Alerts, Profile
+
+### 5. Tank Details
+- Top app bar: back arrow, "Tank Details" title, share icon, "⋮" more icon
+- Tank name + site name subtext, with a "Live" status pill (green dot + text) top-right
+- Large centered percentage (e.g. "82%") with "Water Level" label underneath — this is the hero stat
+- Below it: a filled area/line chart showing the level trend over time, with min/max scale labels (0/50/100) on the y-axis
+- "Water Quality (Turbidity)" row: NTU value + a "Good" status pill
+- "Last Updated" row: timestamp
+- Time range toggle: **Day / Week / Month** tabs (Day active), with a small bar chart underneath showing hourly/daily readings
+- No bottom tab bar needed here (it's a drill-down detail screen) — back arrow returns to Tanks List
+
+### 6. Motors List
+- Top app bar: back arrow, "Motors" title, search icon, filter icon
+- Vertical list of motor/pump cards: icon (colored by type — borewell/main/booster), motor name, running/stopped indicator dot + label, health label (Healthy/Offline) as right-aligned subtext
+- Same "⋮" per-card options and floating "+" add button as Tanks List
+- Bottom tab bar: Home, Sites, Alerts, Profile
+
+### 7. Motor Details
+- Top app bar: back arrow, "Motor Details" title, share icon, "⋮" more icon
+- Motor name + site subtext, "Live" status pill, "Running" status line with a green dot
+- 2x2 live telemetry grid: Voltage (V), Current (A), Power (kW), Power Factor — each its own small card with label + value
+- A second row for Frequency (Hz) and Temperature (°C)
+- Horizontal tab row: **Health / Chart / Events** (Health active)
+- Under Health tab: "Overall Health" section with a large status word (e.g. "Good") + checkmark icon, and "No issues detected" subtext
+- No bottom tab bar (detail/drill-down screen)
+
+### 8. Alerts
+- Top app bar: back arrow, "Alerts" title
+- Filter chip row: **All** (active/filled blue), Tanks, Motors, System (unfilled pill buttons)
+- Vertical list of alert cards, each with: a colored severity icon (red triangle = critical, orange = warning), alert title (e.g. tank/motor name), description line (e.g. "Low Water Level", "High Current"), and a right-aligned relative timestamp (e.g. "10:20 AM", "Yesterday")
+- Bottom tab bar: Home, Sites, **Alerts** (active), Profile
+
+### 9. Reports
+- Top app bar: hamburger/menu icon, "Reports" title, two export icons top-right (e.g. PDF/CSV download)
+- Month selector dropdown at top (e.g. "This Month")
+- "Summary" section: a card listing Total Water Consumed, Total Energy Consumed, Water Saved, Energy Saved as label/value rows
+- "Top Consumers" section with a dropdown/sort control, then ranked rows showing consumer name (e.g. "Main Pump") + a horizontal usage bar + percentage
+- Bottom tab bar: Home, Sites, Alerts, Profile
+
+### 10. Profile
+- Top app bar: "Profile" title only
+- User identity card: circular avatar placeholder, name (e.g. "Facility Manager"), site/org subtext, email
+- Settings list with right-chevron rows: Account Settings, Notification Settings, Change Password, Help & Support, About Nalu
+- Divider, then a red **Log Out** row at the bottom with a logout icon
+- Bottom tab bar: Home, Sites, Alerts, **Profile** (active)
+
+### Shared/Global Patterns (apply everywhere)
+- Status bar mockup (time, signal, wifi, battery) at the very top of every screen — standard for mobile mockups, can be omitted in the actual deployed app if the OS provides it
+- Bottom tab bar appears only on the 5 top-level screens (Dashboard, Sites/Tanks or Motors list, Alerts, Profile) — detail/drill-down screens (Tank Details, Motor Details, Site Overview) use a back-arrow top bar instead
+- Status colors are consistent everywhere: green = healthy/running/good/clean, orange/amber = warning/low, red = critical/offline/stopped
+- All list cards share the same rounded-card + icon-left + text-middle + status-right layout pattern
+
+## Backend Requirements (basic but functional, PostgreSQL)
+Set up tables and working CRUD/API endpoints for:
+- `users` (auth)
+- `sites` (name, location, status)
+- `tanks` (site_id, name, type, current_level, status, last_updated)
+- `motors` (site_id, name, status, voltage, current, power, power_factor, frequency, temperature, health)
+- `alerts` (source_type, source_id, message, severity, timestamp, resolved)
+- `readings` (tank_id, level, quality_ntu, recorded_at) — for the trend charts
+
+Wire the frontend screens to real API calls against this data (seed with realistic sample data matching the reference numbers) rather than hardcoded mock JSON, so the dashboard is genuinely functional end to end.
+
+## How I'd like us to work together
+- Build and show me the **Splash + Dashboard + one Tank Details screen** first so I can confirm the visual direction before you build the rest — don't build all 10 screens blind.
+- When you're unsure of a design decision not shown in the reference image, pick a sensible default consistent with the existing screens and tell me what you chose, rather than stopping to ask.
+- Keep components modular (reusable Card, StatusPill, ProgressBar, ChartCard components) so styling stays consistent across screens.
+- After each major chunk (frontend shell, backend schema, wiring), give me a short summary of what's done and what's next.
+
+I'll attach the reference screenshot in this same message/session — use it as the source of truth for layout, spacing, and iconography.

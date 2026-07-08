@@ -3,20 +3,33 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Nalu Distributed Water Management System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: dashboard
+    description: Dashboard summary
+  - name: sites
+    description: Site management
+  - name: tanks
+    description: Tank management
+  - name: motors
+    description: Motor management
+  - name: alerts
+    description: Alert management
+  - name: reports
+    description: Reports and analytics
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,7 +37,377 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "409":
+          description: Email already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user profile
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary stats
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /sites:
+    get:
+      operationId: getSites
+      tags: [sites]
+      summary: List all sites
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of sites
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Site"
+    post:
+      operationId: createSite
+      tags: [sites]
+      summary: Create a new site
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSiteRequest"
+      responses:
+        "201":
+          description: Site created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Site"
+
+  /sites/{id}:
+    get:
+      operationId: getSite
+      tags: [sites]
+      summary: Get site details with summary
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Site detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteDetail"
+
+  /tanks:
+    get:
+      operationId: getTanks
+      tags: [tanks]
+      summary: List tanks, optionally filtered by site
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: site_id
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of tanks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Tank"
+    post:
+      operationId: createTank
+      tags: [tanks]
+      summary: Create a new tank
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTankRequest"
+      responses:
+        "201":
+          description: Tank created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tank"
+
+  /tanks/{id}:
+    get:
+      operationId: getTank
+      tags: [tanks]
+      summary: Get tank details
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Tank detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TankDetail"
+
+  /tanks/{id}/readings:
+    get:
+      operationId: getTankReadings
+      tags: [tanks]
+      summary: Get historical readings for a tank
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [day, week, month]
+            default: day
+      responses:
+        "200":
+          description: Tank readings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Reading"
+
+  /motors:
+    get:
+      operationId: getMotors
+      tags: [motors]
+      summary: List motors, optionally filtered by site
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: site_id
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of motors
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Motor"
+
+  /motors/{id}:
+    get:
+      operationId: getMotor
+      tags: [motors]
+      summary: Get motor details
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Motor detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Motor"
+
+  /alerts:
+    get:
+      operationId: getAlerts
+      tags: [alerts]
+      summary: List alerts
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [all, tanks, motors, system]
+            default: all
+        - name: resolved
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Alert"
+
+  /alerts/{id}/resolve:
+    post:
+      operationId: resolveAlert
+      tags: [alerts]
+      summary: Mark an alert as resolved
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Alert resolved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Alert"
+
+  /reports/summary:
+    get:
+      operationId: getReportSummary
+      tags: [reports]
+      summary: Get monthly report summary
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: month
+          in: query
+          schema:
+            type: string
+            description: "YYYY-MM format"
+      responses:
+        "200":
+          description: Report summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportSummary"
+
+  /reports/consumers:
+    get:
+      operationId: getTopConsumers
+      tags: [reports]
+      summary: Get top water consumers
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: month
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Top consumers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TopConsumer"
+
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
   schemas:
     HealthStatus:
       type: object
@@ -34,3 +417,412 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+      required:
+        - email
+        - password
+
+    RegisterRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+        name:
+          type: string
+      required:
+        - email
+        - password
+        - name
+
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+      required:
+        - token
+        - user
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+        siteName:
+          type: string
+          nullable: true
+      required:
+        - id
+        - email
+        - name
+        - role
+
+    DashboardSummary:
+      type: object
+      properties:
+        totalSites:
+          type: integer
+        onlineSites:
+          type: integer
+        activeAlerts:
+          type: integer
+        totalTanks:
+          type: integer
+        totalMotors:
+          type: integer
+        waterSavedThisMonth:
+          type: number
+          description: Liters
+        energySavedThisMonth:
+          type: number
+          description: kWh
+        recentAlerts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Alert"
+      required:
+        - totalSites
+        - onlineSites
+        - activeAlerts
+        - totalTanks
+        - totalMotors
+        - waterSavedThisMonth
+        - energySavedThisMonth
+        - recentAlerts
+
+    Site:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        location:
+          type: string
+        status:
+          type: string
+          enum: [online, offline, maintenance]
+        totalTanks:
+          type: integer
+        totalMotors:
+          type: integer
+        alertCount:
+          type: integer
+      required:
+        - id
+        - name
+        - location
+        - status
+        - totalTanks
+        - totalMotors
+        - alertCount
+
+    SiteDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        location:
+          type: string
+        status:
+          type: string
+          enum: [online, offline, maintenance]
+        totalTanks:
+          type: integer
+        normalTanks:
+          type: integer
+        totalMotors:
+          type: integer
+        runningMotors:
+          type: integer
+        avgWaterLevel:
+          type: number
+        todayConsumption:
+          type: number
+          description: Liters
+        consumptionChangePercent:
+          type: number
+          description: Percentage change vs yesterday
+      required:
+        - id
+        - name
+        - location
+        - status
+        - totalTanks
+        - normalTanks
+        - totalMotors
+        - runningMotors
+        - avgWaterLevel
+        - todayConsumption
+        - consumptionChangePercent
+
+    CreateSiteRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        location:
+          type: string
+      required:
+        - name
+        - location
+
+    Tank:
+      type: object
+      properties:
+        id:
+          type: integer
+        siteId:
+          type: integer
+        siteName:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+          enum: [overhead, sump, ro, booster]
+        currentLevel:
+          type: number
+          description: Percentage 0-100
+        status:
+          type: string
+          enum: [clean, low, warning, critical]
+        lastUpdated:
+          type: string
+          format: date-time
+      required:
+        - id
+        - siteId
+        - siteName
+        - name
+        - type
+        - currentLevel
+        - status
+        - lastUpdated
+
+    TankDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        siteId:
+          type: integer
+        siteName:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+          enum: [overhead, sump, ro, booster]
+        currentLevel:
+          type: number
+        status:
+          type: string
+          enum: [clean, low, warning, critical]
+        qualityNtu:
+          type: number
+        lastUpdated:
+          type: string
+          format: date-time
+      required:
+        - id
+        - siteId
+        - siteName
+        - name
+        - type
+        - currentLevel
+        - status
+        - qualityNtu
+        - lastUpdated
+
+    CreateTankRequest:
+      type: object
+      properties:
+        siteId:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+          enum: [overhead, sump, ro, booster]
+      required:
+        - siteId
+        - name
+        - type
+
+    Reading:
+      type: object
+      properties:
+        id:
+          type: integer
+        tankId:
+          type: integer
+        level:
+          type: number
+        qualityNtu:
+          type: number
+        recordedAt:
+          type: string
+          format: date-time
+        label:
+          type: string
+          description: Display label for x-axis (e.g. "10 AM", "Mon")
+      required:
+        - id
+        - tankId
+        - level
+        - qualityNtu
+        - recordedAt
+        - label
+
+    Motor:
+      type: object
+      properties:
+        id:
+          type: integer
+        siteId:
+          type: integer
+        siteName:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+          enum: [borewell, main, booster]
+        status:
+          type: string
+          enum: [running, stopped, offline]
+        voltageV:
+          type: number
+        currentA:
+          type: number
+        powerKw:
+          type: number
+        powerFactor:
+          type: number
+        frequencyHz:
+          type: number
+        temperatureC:
+          type: number
+        health:
+          type: string
+          enum: [good, warning, critical]
+        lastUpdated:
+          type: string
+          format: date-time
+      required:
+        - id
+        - siteId
+        - siteName
+        - name
+        - type
+        - status
+        - voltageV
+        - currentA
+        - powerKw
+        - powerFactor
+        - frequencyHz
+        - temperatureC
+        - health
+        - lastUpdated
+
+    Alert:
+      type: object
+      properties:
+        id:
+          type: integer
+        sourceType:
+          type: string
+          enum: [tank, motor, system]
+        sourceId:
+          type: integer
+          nullable: true
+        title:
+          type: string
+        message:
+          type: string
+        severity:
+          type: string
+          enum: [critical, warning, info]
+        resolved:
+          type: boolean
+        timestamp:
+          type: string
+          format: date-time
+      required:
+        - id
+        - sourceType
+        - title
+        - message
+        - severity
+        - resolved
+        - timestamp
+
+    ReportSummary:
+      type: object
+      properties:
+        month:
+          type: string
+        totalWaterConsumed:
+          type: number
+          description: Liters
+        totalEnergyConsumed:
+          type: number
+          description: kWh
+        waterSaved:
+          type: number
+          description: Liters
+        energySaved:
+          type: number
+          description: kWh
+      required:
+        - month
+        - totalWaterConsumed
+        - totalEnergyConsumed
+        - waterSaved
+        - energySaved
+
+    TopConsumer:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+        consumptionPercent:
+          type: number
+        consumptionLiters:
+          type: number
+      required:
+        - name
+        - type
+        - consumptionPercent
+        - consumptionLiters
