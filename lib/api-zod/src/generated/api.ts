@@ -70,6 +70,35 @@ export const GetMeResponse = zod.object({
 
 
 /**
+ * @summary Update current user profile
+ */
+export const UpdateMeBody = zod.object({
+  "name": zod.string()
+})
+
+export const UpdateMeResponse = zod.object({
+  "id": zod.number(),
+  "email": zod.string(),
+  "name": zod.string(),
+  "role": zod.string(),
+  "siteName": zod.string().nullish()
+})
+
+
+/**
+ * @summary Change the current user's password
+ */
+export const ChangePasswordBody = zod.object({
+  "currentPassword": zod.string(),
+  "newPassword": zod.string()
+})
+
+export const ChangePasswordResponse = zod.object({
+  "success": zod.boolean()
+})
+
+
+/**
  * @summary Get dashboard summary stats
  */
 export const GetDashboardSummaryResponse = zod.object({

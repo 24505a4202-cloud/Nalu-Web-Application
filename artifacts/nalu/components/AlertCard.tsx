@@ -30,7 +30,7 @@ export function AlertCard({ title, message, severity, timestamp }: AlertCardProp
 
   return (
     <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
-      <View style={[styles.iconWrap, { backgroundColor: isCritical ? '#FDEAEA' : isWarning ? '#FEF3E7' : colors.accent }]}>
+      <View style={[styles.iconWrap, { backgroundColor: isCritical ? colors.criticalBg : isWarning ? colors.warningBg : colors.accent }]}>
         <Ionicons
           name={isCritical ? 'warning' : isWarning ? 'alert-circle' : 'information-circle'}
           size={20}

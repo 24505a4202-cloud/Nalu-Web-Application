@@ -77,4 +77,48 @@ router.get('/me', requireAuth, async (req, res) => {
   res.json({ id: record.user.id, email: record.user.email, name: record.user.name, role: record.user.role, siteName: record.siteName ?? null });
 });
 
+router.patch('/me', requireAuth, async (req, res) => {
+  const userId = (req as any).user.id as number;
+  const { name } = req.body as { name?: string };
+  if (!name || !name.trim()) {
+    res.status(400).json({ error: 'Name is required' });
+    return;
+  }
+
+  await db.update(usersTable).set({ name: name.trim() }).where(eq(usersTable.id, userId));
+
+  const users = await db
+    .select({ user: usersTable, siteName: sitesTable.name })
+    .from(usersTable)
+    .leftJoin(sitesTable, eq(usersTable.siteId, sitesTable.id))
+    .where(eq(usersTable.id, userId))
+    .limit(1);
+  const record = users[0];
+  if (!record) { res.status(404).json({ error: 'User not found' }); return; }
+  res.json({ id: record.user.id, email: record.user.email, name: record.user.name, role: record.user.role, siteName: record.siteName ?? null });
+});
+
+router.post('/change-password', requireAuth, async (req, res) => {
+  const userId = (req as any).user.id as number;
+  const { currentPassword, newPassword } = req.body as { currentPassword?: string; newPassword?: string };
+  if (!currentPassword || !newPassword) {
+    res.status(400).json({ error: 'Current and new password are required' });
+    return;
+  }
+  if (newPassword.length < 6) {
+    res.status(400).json({ error: 'New password must be at least 6 characters' });
+    return;
+  }
+
+  const rows = await db.select().from(usersTable).where(eq(usersTable.id, userId)).limit(1);
+  const user = rows[0];
+  if (!user || !verifyPassword(currentPassword, user.passwordHash)) {
+    res.status(401).json({ error: 'Current password is incorrect' });
+    return;
+  }
+
+  await db.update(usersTable).set({ passwordHash: hashPassword(newPassword) }).where(eq(usersTable.id, userId));
+  res.json({ success: true });
+});
+
 export default router;

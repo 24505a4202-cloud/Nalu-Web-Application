@@ -17,13 +17,13 @@ interface StatusPillProps {
 function getStatusColors(status: string, colors: ReturnType<typeof useColors>) {
   const s = status.toLowerCase();
   if (s === 'online' || s === 'clean' || s === 'running' || s === 'good' || s === 'normal' || s === 'healthy' || s === 'live') {
-    return { bg: '#E8F5EE', text: colors.success, dot: colors.success };
+    return { bg: colors.successBg, text: colors.success, dot: colors.success };
   }
   if (s === 'low' || s === 'warning' || s === 'stopped' || s === 'maintenance') {
-    return { bg: '#FEF3E7', text: colors.warning, dot: colors.warning };
+    return { bg: colors.warningBg, text: colors.warning, dot: colors.warning };
   }
   if (s === 'critical' || s === 'offline') {
-    return { bg: '#FDEAEA', text: colors.critical, dot: colors.critical };
+    return { bg: colors.criticalBg, text: colors.critical, dot: colors.critical };
   }
   return { bg: colors.muted, text: colors.mutedForeground, dot: colors.mutedForeground };
 }

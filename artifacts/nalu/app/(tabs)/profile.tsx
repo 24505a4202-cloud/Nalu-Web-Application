@@ -76,11 +76,11 @@ export default function ProfileScreen() {
 
         {/* Settings */}
         <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>
-          <SettingsRow icon="person-circle-outline" label="Account Settings" />
-          <SettingsRow icon="notifications-outline" label="Notification Settings" />
-          <SettingsRow icon="lock-closed-outline" label="Change Password" />
-          <SettingsRow icon="help-circle-outline" label="Help & Support" />
-          <SettingsRow icon="information-circle-outline" label="About Nalu" />
+          <SettingsRow icon="person-circle-outline" label="Account Settings" onPress={() => router.push('/settings/account' as any)} />
+          <SettingsRow icon="notifications-outline" label="Notification Settings" onPress={() => router.push('/settings/notifications' as any)} />
+          <SettingsRow icon="lock-closed-outline" label="Change Password" onPress={() => router.push('/settings/change-password' as any)} />
+          <SettingsRow icon="help-circle-outline" label="Help & Support" onPress={() => router.push('/settings/help' as any)} />
+          <SettingsRow icon="information-circle-outline" label="About Nalu" onPress={() => router.push('/settings/about' as any)} />
         </View>
 
         <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border, borderRadius: colors.radius }]}>

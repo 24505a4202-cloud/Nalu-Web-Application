@@ -40,7 +40,13 @@ function RootLayoutNav() {
       <Stack.Screen name="site/[id]" />
       <Stack.Screen name="tank/[id]" />
       <Stack.Screen name="motor/[id]" />
+      <Stack.Screen name="tanks" />
       <Stack.Screen name="reports" />
+      <Stack.Screen name="settings/account" />
+      <Stack.Screen name="settings/notifications" />
+      <Stack.Screen name="settings/change-password" />
+      <Stack.Screen name="settings/help" />
+      <Stack.Screen name="settings/about" />
     </Stack>
   );
 }

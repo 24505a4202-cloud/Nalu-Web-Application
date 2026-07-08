@@ -19,8 +19,11 @@ const colors = {
     border: '#E8EDF2',
     input: '#E8EDF2',
     success: '#27AE60',
+    successBg: '#E8F5EE',
     warning: '#F2994A',
+    warningBg: '#FEF3E7',
     critical: '#EB5757',
+    criticalBg: '#FDEAEA',
   },
   radius: 16,
 };

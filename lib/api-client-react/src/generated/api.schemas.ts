@@ -37,6 +37,15 @@ export interface AuthResponse {
   user: User;
 }
 
+export interface UpdateProfileRequest {
+  name: string;
+}
+
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+}
+
 export type AlertSourceType = typeof AlertSourceType[keyof typeof AlertSourceType];
 
 
@@ -280,6 +289,10 @@ export interface TopConsumer {
   consumptionPercent: number;
   consumptionLiters: number;
 }
+
+export type ChangePassword200 = {
+  success: boolean;
+};
 
 export type GetTanksParams = {
 site_id?: number;

@@ -103,7 +103,7 @@ export default function LoginScreen() {
         </View>
 
         {errorMsg ? (
-          <View style={[styles.errorBox, { backgroundColor: '#FDEAEA', borderRadius: 10 }]}>
+          <View style={[styles.errorBox, { backgroundColor: colors.criticalBg, borderRadius: 10 }]}>
             <Ionicons name="alert-circle" size={16} color={colors.critical} />
             <Text style={[styles.errorText, { color: colors.critical }]}>{errorMsg}</Text>
           </View>

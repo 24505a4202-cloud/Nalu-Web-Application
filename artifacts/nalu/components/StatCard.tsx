@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useColors } from '@/hooks/useColors';
 
 interface StatCardProps {
@@ -7,12 +7,14 @@ interface StatCardProps {
   label: string;
   value: string;
   subLabel?: string;
+  onPress?: () => void;
 }
 
-export function StatCard({ icon, label, value, subLabel }: StatCardProps) {
+export function StatCard({ icon, label, value, subLabel, onPress }: StatCardProps) {
   const colors = useColors();
+  const Container = onPress ? TouchableOpacity : View;
   return (
-    <View
+    <Container
       style={[
         styles.card,
         {
@@ -21,6 +23,7 @@ export function StatCard({ icon, label, value, subLabel }: StatCardProps) {
           borderRadius: colors.radius,
         },
       ]}
+      {...(onPress ? { onPress, activeOpacity: 0.7 } : {})}
     >
       <View style={[styles.iconWrap, { backgroundColor: colors.muted }]}>{icon}</View>
       <Text style={[styles.label, { color: colors.mutedForeground }]}>{label}</Text>
@@ -28,7 +31,7 @@ export function StatCard({ icon, label, value, subLabel }: StatCardProps) {
       {subLabel ? (
         <Text style={[styles.subLabel, { color: colors.mutedForeground }]}>{subLabel}</Text>
       ) : null}
-    </View>
+    </Container>
   );
 }
 

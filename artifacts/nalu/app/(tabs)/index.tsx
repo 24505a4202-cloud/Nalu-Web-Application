@@ -18,6 +18,7 @@ import {
 } from '@workspace/api-client-react';
 import { StatCard } from '@/components/StatCard';
 import { AlertCard } from '@/components/AlertCard';
+import { SideMenu } from '@/components/SideMenu';
 import { useColors } from '@/hooks/useColors';
 import { useAuth } from '@/context/AuthContext';
 
@@ -34,6 +35,7 @@ export default function DashboardScreen() {
   const { token } = useAuth();
 
   const [refreshing, setRefreshing] = React.useState(false);
+  const [menuOpen, setMenuOpen] = React.useState(false);
   const { data: summary, isLoading, refetch } = useGetDashboardSummary({
     query: { enabled: !!token, queryKey: getGetDashboardSummaryQueryKey() },
   });
@@ -50,7 +52,9 @@ export default function DashboardScreen() {
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={[styles.appBar, { paddingTop: topPad + 8, backgroundColor: colors.card, borderBottomColor: colors.border }]}>
-        <Ionicons name="menu" size={24} color={colors.foreground} />
+        <TouchableOpacity onPress={() => setMenuOpen(true)} hitSlop={10}>
+          <Ionicons name="menu" size={24} color={colors.foreground} />
+        </TouchableOpacity>
         <Text style={[styles.appBarTitle, { color: colors.foreground }]}>Dashboard</Text>
         <TouchableOpacity>
           <Ionicons name="notifications-outline" size={24} color={colors.foreground} />
@@ -80,10 +84,14 @@ export default function DashboardScreen() {
               { label: 'Alerts', value: String(summary?.activeAlerts ?? 0), highlight: true },
             ].map((item) => (
               <View key={item.label} style={styles.bannerItem}>
-                <Text style={[styles.bannerValue, item.highlight && summary?.activeAlerts ? { color: '#FFD700' } : { color: '#fff' }]}>
-                  {item.value}
-                </Text>
-                <Text style={[styles.bannerLabel, { color: '#ffffff99' }]}>{item.label}</Text>
+                {item.highlight && summary?.activeAlerts ? (
+                  <View style={[styles.alertBadge, { backgroundColor: colors.criticalBg }]}>
+                    <Text style={[styles.bannerValue, { color: colors.critical }]}>{item.value}</Text>
+                  </View>
+                ) : (
+                  <Text style={[styles.bannerValue, { color: colors.primaryForeground }]}>{item.value}</Text>
+                )}
+                <Text style={[styles.bannerLabel, { color: colors.primaryForeground, opacity: 0.7 }]}>{item.label}</Text>
               </View>
             ))}
           </View>
@@ -93,6 +101,7 @@ export default function DashboardScreen() {
             <StatCard
               icon={<Ionicons name="water" size={18} color={colors.primary} />}
               label="Tanks" value={String(summary?.totalTanks ?? 0)} subLabel="Total"
+              onPress={() => router.push('/tanks' as any)}
             />
             <StatCard
               icon={<Ionicons name="settings" size={18} color={colors.warning} />}
@@ -133,6 +142,8 @@ export default function DashboardScreen() {
           )}
         </ScrollView>
       )}
+
+      <SideMenu visible={menuOpen} onClose={() => setMenuOpen(false)} />
     </View>
   );
 }
@@ -150,6 +161,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 16, paddingTop: 16, gap: 12 },
   banner: { flexDirection: 'row', paddingVertical: 20, paddingHorizontal: 8, marginBottom: 4 },
   bannerItem: { flex: 1, alignItems: 'center', gap: 4 },
+  alertBadge: { paddingHorizontal: 10, paddingVertical: 2, borderRadius: 12 },
   bannerValue: { fontSize: 28, fontFamily: 'Inter_700Bold' },
   bannerLabel: { fontSize: 11, fontFamily: 'Inter_400Regular' },
   sectionTitle: { fontSize: 16, fontFamily: 'Inter_600SemiBold', marginBottom: 8 },
